@@ -92,9 +92,10 @@ for t in ORDER:
             continue
         c.execute("INSERT INTO %s(%s) VALUES(%s)" % (t, ",".join(keys), ",".join("?" * len(keys))),
                   [row[k] for k in keys])
-# 清掉自测留下的痕迹
+# 清掉自测留下的痕迹（只按专用测试账号精确匹配；不能按 detail 模糊匹配，
+# 否则用户真实物品名里带「测试」二字——如「测试被子」——的日志会被误删）
 c.execute("DELETE FROM cats WHERE name LIKE '%测试%'")
-c.execute("DELETE FROM logs WHERE who IN ('自测','测试') OR detail LIKE '%测试%'")
+c.execute("DELETE FROM logs WHERE who IN ('__selftest__')")
 c.commit()
 print("导入完成:", {t: c.execute("SELECT COUNT(*) FROM %s" % t).fetchone()[0] for t in ORDER})
 print("总件数:", c.execute("SELECT COALESCE(SUM(qty),0) FROM items").fetchone()[0])

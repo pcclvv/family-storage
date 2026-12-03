@@ -628,6 +628,49 @@ body.fb .cabs{display:block}
   .floor-bar .fnote{display:none}
 }
 
+/* ---------- 移动端适配打磨（v1162，放最后确保生效） ---------- */
+/* ① 窄屏顶栏：标题缩短、搜索框给足宽度，避免挤成一团 */
+@media (max-width:380px){
+  .top-in{padding:11px 10px;gap:7px}
+  .brand{flex:0 1 auto}
+  .brand-mark{width:34px;height:34px;border-radius:11px}
+  .brand-mark svg{width:19px;height:19px}
+  .brand h1{font-size:14px;max-width:66px}
+  .head-search{flex:1 1 96px;min-width:88px}
+  .head-search input{padding-left:27px;font-size:12px}
+  .head-search .ico{left:7px}
+  .head-search .ico svg{width:13px;height:13px}
+  .top-btn{padding:8px 9px;min-width:34px;min-height:36px;justify-content:center}
+}
+/* ② 点击目标加大：楼层按钮、编辑/删除小图标至少 34px */
+@media (pointer:coarse){
+  .floor-pill{min-height:34px;padding-top:9px;padding-bottom:9px}
+  .mini-edit,.del{width:34px;height:34px}
+  .icon-btn{width:36px;height:36px}
+}
+/* ③ 空柜脚注防溢出 */
+.cab-foot .empty{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:380px){ .cab-foot .empty{font-size:10px} }
+/* ④ 矮屏（如 320×568）：压缩弹窗上下留白，把高度让给物品列表 */
+@media (max-height:640px){
+  .sheet-grip{margin:5px auto 0}
+  .sheet-head{padding:9px 18px 6px}
+  .sheet-title p{margin-top:2px;font-size:11px}
+  .tabs{padding-bottom:5px}
+  .tab{padding:5px 11px}
+  .sheet-body{padding-top:2px;padding-bottom:7px}
+  .form{padding:9px 18px 11px}
+  .form-label{margin-bottom:5px}
+  .form-tip{display:none}
+  .chips{margin-bottom:6px}
+}
+/* ⑤ 底部安全区（全面屏手势条），避免最下面内容被挡 */
+@supports(padding:env(safe-area-inset-bottom)){
+  .wrap{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+  .sheet{padding-bottom:env(safe-area-inset-bottom)}
+  .form{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+}
+
 </style>
 </head>
 <body>
@@ -668,7 +711,7 @@ body.fb .cabs{display:block}
     <div class="logs" id="logs"></div>
   </div>
 
-  <div class="foot-note">家里几个人都可以用 · 柜子半透明，东西在里面也能看见 · <span id="appVer">v1161</span></div>
+  <div class="foot-note">家里几个人都可以用 · 柜子半透明，东西在里面也能看见 · <span id="appVer">v1162</span></div>
 </div>
 
 <div class="mask" id="mask"></div>
@@ -933,7 +976,7 @@ body.fb .cabs{display:block}
 <div class="toast" id="toast"></div>
 
 <script>
-const VER = "v1161";  /* 与服务端 PAGE_VER 对齐；不一致自动带新参数重载，绕过手机缓存 */
+const VER = "v1162";  /* 与服务端 PAGE_VER 对齐；不一致自动带新参数重载，绕过手机缓存 */
 const BASE_COLOR = {"被子":"#9DC0AD","床单":"#E3C878","被套":"#DDA077","枕头":"#A9BEDB","毛毯":"#CFA6C0","其他":"#C3B9AA"};
 const PALETTE = ["#8FB0A8","#D9B36C","#B3A0C9","#C7A98B","#94AEBB","#D6A0A0","#A8B98E"];
 /* 种类来自后端，可以自己加，颜色按顺序分配 */
@@ -1256,7 +1299,7 @@ function cabHTML(room, cab, U, K, GP){
   /* 小柜底部明细与大柜完全同款（同格式同字号），窄卡里自然省略号截断 */
   const foot = items.length
     ? `<b>${cab.count}</b> 件 · ${items.map(i=>esc(i.name)).slice(0,4).join("、")}${items.length>4?"…":""}`
-    : `<span class="empty">还没有东西，点开可以放</span>`;
+    : `<span class="empty">空着，点开放东西</span>`;
   const doors = isHalf
     ? `<div class="cab-door single"><i class="handle"></i></div>`
     : `<div class="cab-door left"><i class="handle"></i></div><div class="cab-door right"><i class="handle"></i></div>`;
