@@ -664,9 +664,11 @@ body.fb .cabs{display:block}
   .form-tip{display:none}
   .chips{margin-bottom:6px}
 }
-/* ⑤ 底部安全区（全面屏手势条），避免最下面内容被挡 */
+/* ⑤ 底部安全区（全面屏手势条），避免最下面内容被挡
+   注意：只作用于 body 直接的 .wrap 主容器；chips 也有 .wrap 类，不能用裸 .wrap 选择器，
+   否则会给所有物品候选/种类 chips 误加 90px 底部留白（v1162 曾踩过这个坑） */
 @supports(padding:env(safe-area-inset-bottom)){
-  .wrap{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+  body > .wrap{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
   .sheet{padding-bottom:env(safe-area-inset-bottom)}
   .form{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 }
@@ -711,7 +713,7 @@ body.fb .cabs{display:block}
     <div class="logs" id="logs"></div>
   </div>
 
-  <div class="foot-note">家里几个人都可以用 · 柜子半透明，东西在里面也能看见 · <span id="appVer">v1162</span></div>
+  <div class="foot-note">家里几个人都可以用 · 柜子半透明，东西在里面也能看见 · <span id="appVer">v1163</span></div>
 </div>
 
 <div class="mask" id="mask"></div>
@@ -976,7 +978,7 @@ body.fb .cabs{display:block}
 <div class="toast" id="toast"></div>
 
 <script>
-const VER = "v1162";  /* 与服务端 PAGE_VER 对齐；不一致自动带新参数重载，绕过手机缓存 */
+const VER = "v1163";  /* 与服务端 PAGE_VER 对齐；不一致自动带新参数重载，绕过手机缓存 */
 const BASE_COLOR = {"被子":"#9DC0AD","床单":"#E3C878","被套":"#DDA077","枕头":"#A9BEDB","毛毯":"#CFA6C0","其他":"#C3B9AA"};
 const PALETTE = ["#8FB0A8","#D9B36C","#B3A0C9","#C7A98B","#94AEBB","#D6A0A0","#A8B98E"];
 /* 种类来自后端，可以自己加，颜色按顺序分配 */
