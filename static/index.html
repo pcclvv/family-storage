@@ -543,18 +543,26 @@ body.fb .cabs{display:block}
 /* 自绘下拉（v1164）：替代原生 select —— 夸克/微信等内核里，弹窗内的原生下拉会脱离弹窗、
    悬在屏幕中间一大块白（v1163 用户截图反馈），自绘的跟随触发按钮定位，风格也统一 */
 .sel-btn{display:flex;align-items:center;justify-content:space-between;gap:7px;cursor:pointer;
-  text-align:left;user-select:none;-webkit-user-select:none;font-family:inherit;min-width:0;color:#4A4237}
-.sel-btn::after{content:"▾";font-size:11px;color:#A2937B;flex:0 0 auto}
-.dd-mask{position:fixed;inset:0;z-index:130;background:rgba(43,36,26,.25)}
-.dd-pop{position:absolute;min-width:120px;max-height:52vh;overflow-y:auto;background:#FFFDF8;
-  border:1px solid #EAE2D2;border-radius:14px;box-shadow:0 10px 30px rgba(43,36,26,.18);
-  padding:6px;animation:ddIn .16s ease}
-@keyframes ddIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
-.dd-opt{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;font-size:13.5px;
-  color:#4A4237;cursor:pointer;white-space:nowrap}
-.dd-opt:active{background:var(--sage-soft)}
+  text-align:left;user-select:none;-webkit-user-select:none;font-family:inherit;min-width:0;color:var(--ink);
+  transition:border-color .18s,box-shadow .18s}
+.sel-btn:active{border-color:#C6DACE;box-shadow:0 0 0 3px rgba(94,139,122,.10)}
+.sel-btn.dd-open{border-color:#C6DACE;box-shadow:0 0 0 3px rgba(94,139,122,.10)}
+.sel-btn.dd-open::after{transform:rotate(180deg)}
+.sel-btn::after{content:"▾";font-size:11px;color:#A2937B;flex:0 0 auto;transition:transform .18s}
+.dd-mask{position:fixed;inset:0;z-index:130;background:rgba(43,36,26,.28);
+  backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.dd-pop{position:absolute;min-width:160px;max-height:52vh;overflow-y:auto;background:var(--surface);
+  border:1px solid #EFE7D6;border-radius:16px;box-shadow:0 18px 44px rgba(50,38,22,.20);
+  padding:7px;animation:ddIn .18s cubic-bezier(.2,.85,.2,1);scrollbar-width:none}
+.dd-pop::-webkit-scrollbar{display:none}
+@keyframes ddIn{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
+.dd-opt{display:flex;align-items:center;gap:9px;padding:11px 13px;border-radius:12px;font-size:14px;
+  color:var(--ink);cursor:pointer;white-space:nowrap;transition:background .15s}
+@media (pointer:fine){ .dd-opt:hover{background:#F6F1E6} }
+.dd-opt:active{transform:scale(.985);background:var(--sage-soft)}
 .dd-opt.on{color:#3F6B5A;font-weight:600;background:var(--sage-soft)}
-.dd-opt .dd-ck{margin-left:auto;font-size:12px;color:#3F6B5A}
+.dd-opt .dd-ck{margin-left:auto;width:19px;height:19px;flex:0 0 auto;display:inline-flex;
+  align-items:center;justify-content:center;border-radius:50%;font-size:11px;background:#3F6B5A;color:#fff}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;display:inline-flex;align-items:center;cursor:pointer;padding:7px 12px;border-radius:999px;font-size:12.5px;
   background:#F4EEE1;border:1px solid #E8DDC9;color:#6E6250;transition:.15s}
@@ -728,7 +736,7 @@ body.fb .cabs{display:block}
     <div class="logs" id="logs"></div>
   </div>
 
-  <div class="foot-note">家里几个人都可以用 · 柜子半透明，东西在里面也能看见 · <span id="appVer">v1164</span></div>
+  <div class="foot-note">家里几个人都可以用 · 柜子半透明，东西在里面也能看见 · <span id="appVer">v1165</span></div>
 </div>
 
 <div class="mask" id="mask"></div>
@@ -993,7 +1001,7 @@ body.fb .cabs{display:block}
 <div class="toast" id="toast"></div>
 
 <script>
-const VER = "v1164";  /* 与服务端 PAGE_VER 对齐；不一致自动带新参数重载，绕过手机缓存 */
+const VER = "v1165";  /* 与服务端 PAGE_VER 对齐；不一致自动带新参数重载，绕过手机缓存 */
 const BASE_COLOR = {"被子":"#9DC0AD","床单":"#E3C878","被套":"#DDA077","枕头":"#A9BEDB","毛毯":"#CFA6C0","其他":"#C3B9AA"};
 const PALETTE = ["#8FB0A8","#D9B36C","#B3A0C9","#C7A98B","#94AEBB","#D6A0A0","#A8B98E"];
 /* 种类来自后端，可以自己加，颜色按顺序分配 */
@@ -1489,7 +1497,10 @@ el("catFoldBtn").onclick = ()=>{ catChipsOpen = !catChipsOpen; applyCatFold(); }
 
 /* ---------- 自绘下拉：替代原生 select（原生下拉在弹窗内会脱离悬空一大块白） ---------- */
 let ddEl = null;
-function closeDD(){ if(ddEl){ ddEl.remove(); ddEl = null; } }
+function closeDD(){
+  if(ddEl){ ddEl.remove(); ddEl = null; }
+  document.querySelectorAll(".sel-btn.dd-open").forEach(b=>b.classList.remove("dd-open"));
+}
 /* trigger：定位锚点元素；options：[{value,label}]；cur：当前值；onPick(v) 回调 */
 function openDD(trigger, options, cur, onPick){
   closeDD();
@@ -1501,6 +1512,7 @@ function openDD(trigger, options, cur, onPick){
     `<div class="dd-opt ${o.value===cur?"on":""}" data-v="${esc(o.value)}">${esc(o.label)}${o.value===cur?'<span class="dd-ck">✓</span>':""}</div>`
   ).join("");
   mask.appendChild(pop);
+  trigger.classList.add("dd-open");
   document.body.appendChild(mask);
   /* 跟随触发按钮定位：默认往下弹，靠底就往上翻；贴边往里收 */
   const r = trigger.getBoundingClientRect();
