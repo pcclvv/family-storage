@@ -540,6 +540,21 @@ body.fb .cabs{display:block}
 .form-label{font-size:12px;color:#8E8271;margin:0 2px 7px;letter-spacing:.3px}
 .form-row{display:flex;gap:8px;align-items:center;margin-bottom:10px}
 .chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:3px;margin-bottom:10px;scrollbar-width:none}
+/* 自绘下拉（v1164）：替代原生 select —— 夸克/微信等内核里，弹窗内的原生下拉会脱离弹窗、
+   悬在屏幕中间一大块白（v1163 用户截图反馈），自绘的跟随触发按钮定位，风格也统一 */
+.sel-btn{display:flex;align-items:center;justify-content:space-between;gap:7px;cursor:pointer;
+  text-align:left;user-select:none;-webkit-user-select:none;font-family:inherit;min-width:0;color:#4A4237}
+.sel-btn::after{content:"▾";font-size:11px;color:#A2937B;flex:0 0 auto}
+.dd-mask{position:fixed;inset:0;z-index:130;background:rgba(43,36,26,.25)}
+.dd-pop{position:absolute;min-width:120px;max-height:52vh;overflow-y:auto;background:#FFFDF8;
+  border:1px solid #EAE2D2;border-radius:14px;box-shadow:0 10px 30px rgba(43,36,26,.18);
+  padding:6px;animation:ddIn .16s ease}
+@keyframes ddIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+.dd-opt{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;font-size:13.5px;
+  color:#4A4237;cursor:pointer;white-space:nowrap}
+.dd-opt:active{background:var(--sage-soft)}
+.dd-opt.on{color:#3F6B5A;font-weight:600;background:var(--sage-soft)}
+.dd-opt .dd-ck{margin-left:auto;font-size:12px;color:#3F6B5A}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;display:inline-flex;align-items:center;cursor:pointer;padding:7px 12px;border-radius:999px;font-size:12.5px;
   background:#F4EEE1;border:1px solid #E8DDC9;color:#6E6250;transition:.15s}
@@ -713,7 +728,7 @@ body.fb .cabs{display:block}
     <div class="logs" id="logs"></div>
   </div>
 
-  <div class="foot-note">家里几个人都可以用 · 柜子半透明，东西在里面也能看见 · <span id="appVer">v1163</span></div>
+  <div class="foot-note">家里几个人都可以用 · 柜子半透明，东西在里面也能看见 · <span id="appVer">v1164</span></div>
 </div>
 
 <div class="mask" id="mask"></div>
@@ -781,7 +796,7 @@ body.fb .cabs{display:block}
     <div class="form-label" style="margin-top:4px">或者手动填：物品名字 + 下拉选种类</div>
     <div class="form-row" style="margin-bottom:4px">
       <input class="field" id="qaName" placeholder="物品名字，如 冬被" maxlength="40">
-      <select class="field" id="qaCat" style="flex:0 0 92px;padding:12px 8px;font-size:13px"></select>
+      <button type="button" class="field sel-btn" id="qaCat"></button>
       <button class="top-btn solid" id="qaAddBtn" onclick="quickAdd()" style="flex:0 0 auto;padding:12px 16px;border-radius:13px">放入</button>
     </div>
     <div class="form-tip" style="text-align:left">种类在「物品库」里维护，柜子这里只做选择；填过的物品名会直接归到对应类型</div>
@@ -801,7 +816,7 @@ body.fb .cabs{display:block}
   <div class="sheet-body">
     <div class="lib-filter">
       <span class="fl">🔍 筛选</span>
-      <select class="field" id="libFilter" style="flex:1;margin:0"></select>
+      <button type="button" class="field sel-btn" id="libFilter" style="flex:1;margin:0"></button>
     </div>
     <div class="items" id="libList"></div>
   </div>
@@ -978,7 +993,7 @@ body.fb .cabs{display:block}
 <div class="toast" id="toast"></div>
 
 <script>
-const VER = "v1163";  /* 与服务端 PAGE_VER 对齐；不一致自动带新参数重载，绕过手机缓存 */
+const VER = "v1164";  /* 与服务端 PAGE_VER 对齐；不一致自动带新参数重载，绕过手机缓存 */
 const BASE_COLOR = {"被子":"#9DC0AD","床单":"#E3C878","被套":"#DDA077","枕头":"#A9BEDB","毛毯":"#CFA6C0","其他":"#C3B9AA"};
 const PALETTE = ["#8FB0A8","#D9B36C","#B3A0C9","#C7A98B","#94AEBB","#D6A0A0","#A8B98E"];
 /* 种类来自后端，可以自己加，颜色按顺序分配 */
@@ -1407,12 +1422,12 @@ function renderTypeChips(){
   const types = typesNow().slice().sort((a,b)=>a.name.localeCompare(b.name,"zh-Hans-CN"));
   if(el("addFormLabel")) el("addFormLabel").textContent =
     `点一下，直接放进这个柜子（1 件）· 只用 ${curFloor} 的物品库`;
-  /* 底部手动新增的下拉：种类（被子/枕头/床单…）只在物品库维护，这里只选 */
+  /* 底部手动新增的自绘下拉：种类（被子/枕头/床单…）只在物品库维护，这里只选 */
   const selC = el("qaCat");
   if(selC){
     const list = cats();
-    selC.innerHTML = list.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
-    selC.value = list.includes("被子") ? "被子" : list[0];
+    if(!list.includes(qaCatVal)) qaCatVal = list.includes("被子") ? "被子" : list[0];
+    selC.textContent = qaCatVal;
   }
   if(!types.length){
     el("typeChips").innerHTML = `<span class="chip" style="cursor:default">${curFloor} 的物品库还空着，点右上角「物品库」加一种</span>`;
@@ -1472,11 +1487,57 @@ let catChipsOpen = false;
 function applyCatFold(){ foldChips("catChips","catFoldBtn",1,catChipsOpen,"种"); }
 el("catFoldBtn").onclick = ()=>{ catChipsOpen = !catChipsOpen; applyCatFold(); };
 
+/* ---------- 自绘下拉：替代原生 select（原生下拉在弹窗内会脱离悬空一大块白） ---------- */
+let ddEl = null;
+function closeDD(){ if(ddEl){ ddEl.remove(); ddEl = null; } }
+/* trigger：定位锚点元素；options：[{value,label}]；cur：当前值；onPick(v) 回调 */
+function openDD(trigger, options, cur, onPick){
+  closeDD();
+  const mask = document.createElement("div");
+  mask.className = "dd-mask";
+  const pop = document.createElement("div");
+  pop.className = "dd-pop";
+  pop.innerHTML = options.map(o=>
+    `<div class="dd-opt ${o.value===cur?"on":""}" data-v="${esc(o.value)}">${esc(o.label)}${o.value===cur?'<span class="dd-ck">✓</span>':""}</div>`
+  ).join("");
+  mask.appendChild(pop);
+  document.body.appendChild(mask);
+  /* 跟随触发按钮定位：默认往下弹，靠底就往上翻；贴边往里收 */
+  const r = trigger.getBoundingClientRect();
+  pop.style.visibility = "hidden";
+  mask.style.display = "block";
+  requestAnimationFrame(()=>{
+    const pr = pop.getBoundingClientRect();
+    let left = Math.min(Math.max(8, r.left), innerWidth - pr.width - 8);
+    let top = r.bottom + 6;
+    if(top + pr.height > innerHeight - 10) top = Math.max(10, r.top - pr.height - 6);
+    pop.style.left = left + "px";
+    pop.style.top = top + "px";
+    pop.style.visibility = "";
+  });
+  ddEl = mask;
+  mask.addEventListener("click", e=>{
+    const opt = e.target.closest(".dd-opt");
+    if(opt){ const v = opt.dataset.v; closeDD(); onPick(v); }
+    else if(e.target === mask){ closeDD(); }
+  });
+}
+/* 手动填一行：种类下拉（数据在物品库维护，这里只选） */
+let qaCatVal = "被子";
+function openQaCatDD(){
+  const list = cats();
+  openDD(el("qaCat"), list.map(c=>({value:c,label:c})), qaCatVal, v=>{
+    qaCatVal = v;
+    el("qaCat").textContent = v;
+  });
+}
+el("qaCat").onclick = openQaCatDD;
+
 /* 柜子底部手动新增：填物品名字 + 下拉选种类（被子/枕头/床单…）→ 直接放入 */
 async function quickAdd(){
   if(!currentCab || putting) return;
   const name = el("qaName").value.trim();
-  const cat = el("qaCat").value || "被子";
+  const cat = qaCatVal || "被子";
   if(!name){ toast("先填物品名字"); el("qaName").focus(); return; }
   putting = true;
   try{
@@ -1909,19 +1970,29 @@ function renderLib(){
   renderLibFilter();
   renderCatChips();
 }
-/* 种类筛选下拉：全部 + 每个种类（带数量）；默认筛「被子」 */
+/* 种类筛选下拉：全部 + 每个种类（带数量）；默认筛「被子」；自绘下拉替代原生 select */
 let libFilterVal = "被子";
 function renderLibFilter(){
   const sel = el("libFilter");
   const cur = libFilterVal;
-  sel.innerHTML = `<option value="">全部种类（${typesNow().length}）</option>` +
+  if(cur && !cats().includes(cur)){ libFilterVal = ""; }
+  sel.textContent = libFilterVal ? libFilterVal : `全部种类（${typesNow().length}）`;
+}
+function openLibFilterDD(){
+  const cur = libFilterVal;
+  const opts = [{value:"",label:`全部种类（${typesNow().length}）`}].concat(
     cats().map(c=>{
       const n = typesNow().filter(t=>t.category===c).length;
-      return `<option value="${esc(c)}" ${c===cur?"selected":""}>${esc(c)}（${n}）</option>`;
-    }).join("");
-  if(cur && !cats().includes(cur)){ libFilterVal = ""; }
+      return {value:c, label:`${c}（${n}）`};
+    })
+  );
+  openDD(el("libFilter"), opts, cur, v=>{
+    libFilterVal = v;
+    renderLibFilter();
+    renderLib();
+  });
 }
-el("libFilter").onchange = ()=>{ libFilterVal = el("libFilter").value; renderLib(); };
+el("libFilter").onclick = openLibFilterDD;
 
 /* 新增物品表单：默认折叠，点一下才展开 */
 let libAddOpen = false;
