@@ -736,7 +736,7 @@ body.fb .cabs{display:block}
     <div class="logs" id="logs"></div>
   </div>
 
-  <div class="foot-note">家里几个人都可以用 · 柜子半透明，东西在里面也能看见 · <span id="appVer">v1165</span></div>
+  <div class="foot-note">家里几个人都可以用 · 柜子半透明，东西在里面也能看见 · <span id="appVer">v1166</span></div>
 </div>
 
 <div class="mask" id="mask"></div>
@@ -1001,7 +1001,7 @@ body.fb .cabs{display:block}
 <div class="toast" id="toast"></div>
 
 <script>
-const VER = "v1165";  /* 与服务端 PAGE_VER 对齐；不一致自动带新参数重载，绕过手机缓存 */
+const VER = "v1166";  /* 与服务端 PAGE_VER 对齐；不一致自动带新参数重载，绕过手机缓存 */
 const BASE_COLOR = {"被子":"#9DC0AD","床单":"#E3C878","被套":"#DDA077","枕头":"#A9BEDB","毛毯":"#CFA6C0","其他":"#C3B9AA"};
 const PALETTE = ["#8FB0A8","#D9B36C","#B3A0C9","#C7A98B","#94AEBB","#D6A0A0","#A8B98E"];
 /* 种类来自后端，可以自己加，颜色按顺序分配 */
@@ -1043,19 +1043,44 @@ async function api(method, path, body){
 
 /* ---------- 加载与渲染 ---------- */
 let lastSyncAt = 0, lastSig = "";
-/* 服务端版本比页面新 → 手机浏览器还在用缓存的旧页面，自动带新参数重载一次（防死循环） */
+/* 服务端版本比页面新 → 手机浏览器还在用缓存的旧页面，自动带新参数重载。
+   旧逻辑用 sessionStorage 记「目标版本」，一旦第一次重载仍命中缓存就永远放弃；
+   现在改成按「页面版本→目标版本」分别计数，最多试 3 次，仍不行给手动刷新入口。 */
 function verCheck(sv){
   if(!sv || sv === VER) return false;
-  try{
-    if(sessionStorage.getItem("_verBust") === sv) return false;
-    sessionStorage.setItem("_verBust", sv);
-  }catch(e){}
+  const key = "_verTry_" + VER + "_" + sv;
+  let n = 0;
+  try{ n = parseInt(sessionStorage.getItem(key)||"0",10)||0; }catch(e){}
+  if(n >= 3){ showStaleBar(sv); return false; }
+  try{ sessionStorage.setItem(key, String(n+1)); }catch(e){}
   try{
     const u = new URL(location.href);
-    u.searchParams.set("_v", String(Date.now()));
+    u.searchParams.set("_v", sv + "-" + Date.now());
     location.replace(u.toString());
   }catch(e){ location.reload(); }
   return true;
+}
+/* 缓存顽固时给一条醒目提示，点「刷新」清掉缓存参数重新加载 */
+function showStaleBar(sv){
+  if(document.getElementById("staleBar")) return;
+  const bar = document.createElement("div");
+  bar.id = "staleBar";
+  bar.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:999;background:#8A5A33;color:#fff;padding:11px 15px;font-size:12.5px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 16px rgba(0,0,0,.18)";
+  bar.innerHTML = `<span>还是旧版（${esc(VER)}）· 新版 ${esc(sv)}，点右边刷新</span><button id="staleGo" style="margin-left:auto;background:#fff;color:#8A5A33;border:0;border-radius:10px;padding:6px 13px;font-weight:600;font-family:inherit;font-size:12.5px">刷新</button>`;
+  document.body.appendChild(bar);
+  document.getElementById("staleGo").onclick = ()=>{
+    try{ sessionStorage.clear(); }catch(e){}
+    const u = new URL(location.href);
+    u.searchParams.set("_v", "force-" + Date.now());
+    location.replace(u.toString());
+  };
+}
+/* 底部版本号也能点一下强制刷新，方便家里人自己更新 */
+function forceRefresh(){
+  try{ sessionStorage.clear(); }catch(e){}
+  const u = new URL(location.href);
+  u.searchParams.set("_v", "manual-" + Date.now());
+  location.replace(u.toString());
 }
 async function load(){
   try{
@@ -2292,6 +2317,9 @@ el("whoSave").onclick = ()=>{
 el("whoInput").addEventListener("keydown", e=>{ if(e.key==="Enter") el("whoSave").click(); });
 
 /* ---------- 启动 ---------- */
+el("appVer").style.cssText = "cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px";
+el("appVer").title = "点一下强制更新到最新版";
+el("appVer").onclick = forceRefresh;
 load();
 /* 不再每次都弹「你是谁」：想留名字点右上角就好 */
 
