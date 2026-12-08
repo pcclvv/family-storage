@@ -124,17 +124,31 @@ header.top{
 .searchbar input:focus{border-color:#C9D9D0;box-shadow:0 0 0 4px rgba(94,139,122,.10)}
 .searchbar .ico{position:absolute;left:15px;top:50%;transform:translateY(-50%);opacity:.42}
 .searchbar .ico svg{width:17px;height:17px;stroke:var(--ink);fill:none;stroke-width:1.9;stroke-linecap:round}
-/* 顶栏小搜索框：紧跟在刷新按钮旁边 */
-.head-search{position:relative;margin:0;flex:0 1 200px;min-width:130px}
-.head-search input{padding:8px 26px 8px 30px;font-size:12.5px;border-radius:999px}
+/* 顶栏小搜索框：紧跟在楼层选择旁边，窄屏也不抢空间 */
+.head-search{position:relative;margin:0;flex:0 1 150px;min-width:112px}
+.head-search input{padding:8px 24px 8px 29px;font-size:12.5px;border-radius:999px}
 .head-search .ico{left:10px}
 .head-search .ico svg{width:14px;height:14px}
 .head-search .search-clear{right:4px;width:22px;height:22px;font-size:11px}
+/* 顶部楼层下拉：当前楼层一眼可见，点开切换 */
+.floor-select{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;
+  min-width:62px;padding:8px 12px;font-size:13px;font-weight:700;letter-spacing:.5px;
+  color:#fff;background:linear-gradient(180deg,#6F8C78,#4E6E5F);border-color:#46654F;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 5px 12px -5px rgba(78,110,95,.6);
+}
+.floor-select::after{content:"▾";font-size:10px;opacity:.8;transition:transform .18s}
+.floor-select.dd-open::after{transform:rotate(180deg)}
 @media (max-width:600px){
   .brand{flex:0 1 auto}
   .brand h1{font-size:14px;max-width:30vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .top-in{flex-wrap:nowrap;padding:12px 14px;gap:8px}
-  .head-search{flex:1 1 110px;min-width:88px}
+  .head-search{flex:1 1 96px;min-width:72px}
+  .floor-select{min-width:56px;padding:8px 10px;font-size:12.5px}
+}
+@media (max-width:480px){
+  .brand>div:last-child{display:none}
+  .brand-mark{width:36px;height:36px}
 }
 .search-clear{position:absolute;right:10px;top:50%;transform:translateY(-50%);
   width:28px;height:28px;border-radius:50%;display:none;place-items:center;
@@ -625,31 +639,7 @@ body.fb .cabs{display:block}
 .ask-card .field{margin:10px 0 0;font-size:14px;text-align:left}
 @keyframes askPop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
 .foot-note{text-align:center;font-size:11.5px;color:#B3A794;margin-top:26px}
-/* ---------- 楼层切换（F2 / F3 / F4）：每层柜子布置一样，东西各放各的 ---------- */
-.floor-bar{display:flex;align-items:center;gap:8px;margin:18px 0 0;flex-wrap:wrap}
-.floor-bar .lab{font-size:11.5px;color:#A2937B;letter-spacing:1px;margin-right:2px}
-.floor-pill{
-  font-size:13px;font-weight:650;letter-spacing:.6px;color:#7A6A50;
-  background:linear-gradient(180deg,#FBF6EA,#F2E9D6);border:1px solid #E4D6BC;
-  border-radius:999px;padding:6px 15px;line-height:1;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(70,54,34,.05);
-  transition:background .2s,color .2s,border-color .2s,box-shadow .2s,transform .12s;
-  touch-action:manipulation;
-}
-.floor-pill:active{transform:scale(.96)}
-.floor-pill em{font-style:normal;font-weight:600;font-size:11px;letter-spacing:0;opacity:.72;margin-left:5px}
-.floor-pill.on em{opacity:.85}
-.floor-pill.on{
-  background:linear-gradient(180deg,#6F8C78,#4E6E5F);color:#fff;border-color:#46654F;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 5px 12px -5px rgba(78,110,95,.6);
-}
-.floor-bar .fnote{margin-left:auto;font-size:11px;color:#A2937B}
-@media (max-width:600px){
-  .floor-bar{margin:14px 0 0;gap:7px}
-  .floor-pill{font-size:12.5px;padding:6px 13px}
-  .floor-pill em{font-size:10px;margin-left:4px}
-  .floor-bar .fnote{display:none}
-}
+/* ---------- 楼层切换：顶部下拉（F2 / F3 / F4），东西各放各的 ---------- */
 
 /* ---------- 移动端适配打磨（v1162，放最后确保生效） ---------- */
 /* ① 窄屏顶栏：标题缩短、搜索框给足宽度，避免挤成一团 */
@@ -659,15 +649,15 @@ body.fb .cabs{display:block}
   .brand-mark{width:34px;height:34px;border-radius:11px}
   .brand-mark svg{width:19px;height:19px}
   .brand h1{font-size:14px;max-width:66px}
-  .head-search{flex:1 1 96px;min-width:88px}
-  .head-search input{padding-left:27px;font-size:12px}
-  .head-search .ico{left:7px}
+  .head-search{flex:1 1 80px;min-width:68px}
+  .head-search input{padding-left:25px;font-size:12px}
+  .head-search .ico{left:6px}
   .head-search .ico svg{width:13px;height:13px}
   .top-btn{padding:8px 9px;min-width:34px;min-height:36px;justify-content:center}
 }
 /* ② 点击目标加大：楼层按钮、编辑/删除小图标至少 34px */
 @media (pointer:coarse){
-  .floor-pill{min-height:34px;padding-top:9px;padding-bottom:9px}
+  .floor-select{min-height:36px;min-width:56px;padding:8px 10px}
   .mini-edit,.del{width:34px;height:34px}
   .icon-btn{width:36px;height:36px}
 }
@@ -711,6 +701,7 @@ body.fb .cabs{display:block}
         <p>被子床单，放哪儿一看就知道</p>
       </div>
     </div>
+    <button type="button" class="top-btn floor-select" id="floorSelect" title="切换楼层">F3</button>
     <div class="top-spacer"></div>
     <div class="searchbar head-search">
       <span class="ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg></span>
@@ -722,7 +713,6 @@ body.fb .cabs{display:block}
   </div>
 </header>
 <div class="wrap">
-  <div class="floor-bar" id="floorBar"></div>
   <div class="overview">
     <div class="stat link" id="stTotalCard" onclick="openAll()" role="button" tabindex="0"><span id="stTotalLab">柜内已放</span><b id="stTotal">0<i>件</i></b><em class="tap">点开看明细 ›</em></div>
     <div class="stat link" id="stTypesCard" onclick="openLib()" role="button" tabindex="0"><span id="stTypesLab">物品总数</span><b id="stTypes">0<i>件</i></b><em class="tap">点开物品库 ›</em></div>
@@ -736,7 +726,7 @@ body.fb .cabs{display:block}
     <div class="logs" id="logs"></div>
   </div>
 
-  <div class="foot-note">家里几个人都可以用 · 柜子半透明，东西在里面也能看见 · <span id="appVer">v1166</span></div>
+  <div class="foot-note">家里几个人都可以用 · 柜子半透明，东西在里面也能看见 · <span id="appVer">v1167</span></div>
 </div>
 
 <div class="mask" id="mask"></div>
@@ -1001,7 +991,7 @@ body.fb .cabs{display:block}
 <div class="toast" id="toast"></div>
 
 <script>
-const VER = "v1166";  /* 与服务端 PAGE_VER 对齐；不一致自动带新参数重载，绕过手机缓存 */
+const VER = "v1167";  /* 与服务端 PAGE_VER 对齐；不一致自动带新参数重载，绕过手机缓存 */
 const BASE_COLOR = {"被子":"#9DC0AD","床单":"#E3C878","被套":"#DDA077","枕头":"#A9BEDB","毛毯":"#CFA6C0","其他":"#C3B9AA"};
 const PALETTE = ["#8FB0A8","#D9B36C","#B3A0C9","#C7A98B","#94AEBB","#D6A0A0","#A8B98E"];
 /* 种类来自后端，可以自己加，颜色按顺序分配 */
@@ -1132,12 +1122,14 @@ function floorUse(f){
     .filter(t=>(t.floor || "F3") === f).reduce((s,t)=>s + outsideOf(t), 0);
 }
 function renderFloorBar(){
-  const bar = el("floorBar");
-  if(!bar) return;
-  bar.innerHTML = '<span class="lab">楼层</span>' + floors().map(f=>
-    `<button class="floor-pill ${f===curFloor?"on":""}" onclick="setFloor('${f}')">${f}</button>`
-  ).join("") + '<span class="fnote">每层柜子布置一样，东西各放各的</span>';
+  const btn = el("floorSelect");
+  if(!btn) return;
+  btn.textContent = curFloor;
+  btn.setAttribute("aria-label", "当前楼层 " + curFloor + "，点击切换");
 }
+el("floorSelect").onclick = ()=>{
+  openDD(el("floorSelect"), floors().map(f=>({value:f,label:f})), curFloor, f=>setFloor(f));
+};
 function setFloor(f){
   if(f === curFloor) return;
   curFloor = f;
